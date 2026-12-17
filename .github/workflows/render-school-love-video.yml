@@ -1,0 +1,37 @@
+name: Render SurNova School Love Music Video
+
+on:
+  push:
+    branches:
+      - surnova-school-love-video
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out song assets
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Bengali fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig fonts-noto-extra
+
+      - name: Render cinematic video with audio-reactive visualiser
+        run: python3 render_video.py
+
+      - name: Publish downloadable video and thumbnail
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "surnova-school-love-video-${{ github.sha }}"
+          name: "SurNova — খাতার শেষ পাতায় তুমি"
+          body: "Cinematic Bengali school-love music video rendered from the 10 story images and original MP3, with an audio-reactive spectrum visualiser."
+          files: |
+            SurNova_Khatar_Shesh_Patay_Tumi.mp4
+            SurNova_Khatar_Shesh_Patay_Tumi_Thumbnail.jpg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
