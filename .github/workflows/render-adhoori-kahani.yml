@@ -27,7 +27,7 @@ jobs:
       - name: Publish MP4 and thumbnail as a GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "adhoori-kahani-video-\${{ github.sha }}"
+          tag_name: "adhoori-kahani-video-${{ github.sha }}"
           name: "SurNova — Adhoori Kahani | Official Music Video"
           body: |
             Cinematic 16:9 music video for Adhoori Kahani by SurNova.
@@ -37,4 +37,4 @@ jobs:
             SurNova_Adhoori_Kahani.mp4
             SurNova_Adhoori_Kahani_Thumbnail.jpg
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
