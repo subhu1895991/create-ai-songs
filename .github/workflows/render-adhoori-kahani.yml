@@ -1,0 +1,40 @@
+name: Render SurNova Adhoori Kahani Music Video
+
+on:
+  push:
+    branches:
+      - Adhoori-Kahani
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out Adhoori Kahani assets
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig fonts-noto-extra
+
+      - name: Render cinematic music video with audio-reactive visualiser
+        run: python3 render_adhoori_kahani.py
+
+      - name: Publish MP4 and thumbnail as a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "adhoori-kahani-video-\${{ github.sha }}"
+          name: "SurNova — Adhoori Kahani | Official Music Video"
+          body: |
+            Cinematic 16:9 music video for Adhoori Kahani by SurNova.
+            Uses the original song and all 10 story images from the Adhoori-Kahani branch,
+            with slow cinematic motion, crossfades and an audio-reactive FFT spectrum visualiser.
+          files: |
+            SurNova_Adhoori_Kahani.mp4
+            SurNova_Adhoori_Kahani_Thumbnail.jpg
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
