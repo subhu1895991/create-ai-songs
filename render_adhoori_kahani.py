@@ -76,7 +76,7 @@ def title_chain(chain):
           "shadowcolor=black@0.9:shadowx=3:shadowy=3:"
           f"x=(w-text_w)/2:y=h*0.76:enable='gte(t,{max(0, duration - 8):.3f})'"
         + ",drawtext=fontfile='" + safe_font + "':text='S U R N O V A':"
-          "fontcolor=white@0.78:fontsize=26:letter_spacing=7:"
+          "fontcolor=white@0.78:fontsize=26:"
           "x=(w-text_w)/2:y=h*0.09:enable='between(t,0,9)'"
         + "[base]"
     )
