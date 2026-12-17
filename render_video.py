@@ -111,6 +111,7 @@ for i in range(1, len(images)):
 
 base_chain = f"[{current}]fade=t=out:st={max(0, duration - 5):.3f}:d=5"
 base_chain = draw_title_chain(base_chain)
+filters.append(base_chain)
 
 # Split the original song: one clean audio track and one FFT feed.
 # showfreqs produces moving frequency bars which react to the actual soundtrack.
