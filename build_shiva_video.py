@@ -143,3 +143,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Render workflow retrigger: full audio-reactive visualizer output.
