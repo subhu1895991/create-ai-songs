@@ -125,9 +125,9 @@ def main():
         "text_shaping=1,format=yuv420p[vout]"
     )
     args += ["-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "0:a:0",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-profile:v", "high",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-maxrate", "2200k", "-bufsize", "4400k", "-profile:v", "high",
         "-level", "4.1", "-pix_fmt", "yuv420p", "-r", str(FPS),
-        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart",
         "-metadata", "title=Om Namah Shivaya - Har Har Mahadev",
         "-metadata", "artist=SurNova",
         "-metadata", "comment=Original Sanskrit Shiva devotional visualizer",
