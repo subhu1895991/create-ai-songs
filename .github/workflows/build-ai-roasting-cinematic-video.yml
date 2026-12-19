@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: ai-roasting-cinematic-video-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render:
