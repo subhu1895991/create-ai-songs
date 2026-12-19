@@ -1,0 +1,74 @@
+name: Build AI Roasting Cinematic Music Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ai-roasting
+    paths:
+      - "ai roasting.mp3"
+      - "*.webp"
+      - "build_ai_roasting_cinematic_video.py"
+      - ".github/workflows/build-ai-roasting-cinematic-video.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-roasting-cinematic-video-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out AI roasting branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv
+
+      - name: Install Python rendering dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/pip install numpy Pillow
+
+      - name: Render image-led cinematic 1080p video
+        run: .venv/bin/python build_ai_roasting_cinematic_video.py
+
+      - name: Verify video streams and duration
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 release/AI_Roasting_Cinematic_SurNova_1080p.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 release/AI_Roasting_Cinematic_SurNova_1080p.mp4
+          test "$(stat -c%s release/AI_Roasting_Cinematic_SurNova_1080p.mp4)" -lt 99000000
+
+      - name: Upload cinematic video package and image contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Roasting-Cinematic-SurNova-YouTube-Package
+          path: |
+            release/AI_Roasting_Cinematic_SurNova_1080p.mp4
+            release/AI_Roasting_Cinematic_Thumbnail.jpg
+            release/AI_Roasting_Cinematic_YouTube_Description.txt
+            release/AI_Roasting_Image_Contact_Sheet.jpg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit rendered cinematic video assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/AI_Roasting_Cinematic_SurNova_1080p.mp4
+          git add release/AI_Roasting_Cinematic_Thumbnail.jpg
+          git add release/AI_Roasting_Cinematic_YouTube_Description.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Add cinematic image-led AI roasting video"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
