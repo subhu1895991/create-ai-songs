@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render AI Roasting as a cinematic image-led music video using branch artwork."""
+"""Render AI Roasting using only the ten AI Mehfil images in the branch."""
 from __future__ import annotations
 
 import math
