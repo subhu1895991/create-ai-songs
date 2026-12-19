@@ -213,7 +213,7 @@ def main():
         "-map", "0:v", "-map", "[aout]",
         "-vf", "scale=1920:1080:flags=lanczos,format=yuv420p",
         "-t", f"{duration:.3f}", "-r", str(FPS),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "22",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "24",
         "-profile:v", "high", "-level", "4.1",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-metadata", "title=AI Roasting - SurNova",
@@ -285,8 +285,26 @@ def main():
     code = proc.wait()
     if code:
         raise RuntimeError(f"FFmpeg render failed ({code}): {error}")
-    if not VIDEO.exists() or VIDEO.stat().st_size > 99_000_000:
-        raise RuntimeError("Rendered video is missing or exceeds GitHub's 100 MB file limit.")
+    if not VIDEO.exists():
+        raise RuntimeError("Rendered video file was not created.")
+    # Keep the GitHub commit under the 100 MB single-file limit. The first
+    # encode is high-quality CRF 24; only re-encode if the output is still too
+    # large, preserving the audio stream and full 1080p picture.
+    for crf in (26, 28):
+        if VIDEO.stat().st_size <= 99_000_000:
+            break
+        compressed = OUT / f"AI_Roasting_Cinematic_SurNova_1080p_crf{crf}.mp4"
+        run([
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-i", str(VIDEO), "-map", "0:v:0", "-map", "0:a:0",
+            "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+            "-c:a", "copy", "-movflags", "+faststart", str(compressed),
+        ])
+        compressed.replace(VIDEO)
+    if VIDEO.stat().st_size > 99_000_000:
+        raise RuntimeError(
+            f"Rendered MP4 is still too large for GitHub: {VIDEO.stat().st_size / 1048576:.1f} MB"
+        )
 
     # Thumbnail using the first supplied hero image, with a clean readable title card.
     thumb = images[0].resize((1280, 720), Image.Resampling.LANCZOS).convert("RGBA")
