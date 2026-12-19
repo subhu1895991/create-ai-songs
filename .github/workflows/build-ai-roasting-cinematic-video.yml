@@ -65,6 +65,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git add release/AI_Roasting_Cinematic_SurNova_1080p.mp4
           git add release/AI_Roasting_Cinematic_Thumbnail.jpg
           git add release/AI_Roasting_Cinematic_YouTube_Description.txt
