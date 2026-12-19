@@ -17,14 +17,10 @@ THUMB = OUT / "AI_Roasting_Cinematic_Thumbnail.jpg"
 DESCRIPTION = OUT / "AI_Roasting_Cinematic_YouTube_Description.txt"
 CONTACT = OUT / "AI_Roasting_Image_Contact_Sheet.jpg"
 
-GROUPS = [
-    ("spoken-intro---intimate-like-telling-a-memory-vers", "MEMORY"),
-    ("spoken-intro-namaste-dosto-aaj-ki-mehfil-mein-insa", "MEHFIL"),
+IMAGE_PREFIX = "spoken-intro-namaste-dosto-aaj-ki-mehfil-mein-insa"
+IMAGE_PATHS = [ROOT / f"{IMAGE_PREFIX}.webp"] + [
+    ROOT / f"{IMAGE_PREFIX} ({i}).webp" for i in range(1, 10)
 ]
-IMAGE_PATHS = []
-for prefix, _label in GROUPS:
-    IMAGE_PATHS.append(ROOT / f"{prefix}.webp")
-    IMAGE_PATHS.extend(ROOT / f"{prefix} ({i}).webp" for i in range(1, 10))
 
 FPS = 30
 SAMPLE_RATE = 48000
@@ -104,7 +100,7 @@ def load_images():
 
 
 def create_contact_sheet(images):
-    sheet = Image.new("RGB", (1600, 1050), (8, 12, 23))
+    sheet = Image.new("RGB", (1600, 660), (8, 12, 23))
     draw = ImageDraw.Draw(sheet)
     label_font = font(FONT_BOLD, 16)
     for i, (img, path) in enumerate(zip(images, IMAGE_PATHS)):
@@ -112,8 +108,7 @@ def create_contact_sheet(images):
         x, y = 20 + col * 395, 18 + row * 205
         tile = img.resize((375, 178), Image.Resampling.LANCZOS)
         sheet.paste(tile, (x, y))
-        group = "MEMORY" if i < 10 else "MEHFIL"
-        draw.text((x + 4, y + 181), f"{group}  /  {i % 10 + 1:02d}",
+        draw.text((x + 4, y + 181), f"AI MEHFIL  /  {i + 1:02d}",
                   font=label_font, fill=(210, 220, 240))
     sheet.save(CONTACT, quality=90)
 
@@ -174,7 +169,7 @@ def draw_audio_graphics(image: Image.Image, bands: np.ndarray, energy: float,
     tiny = font(FONT_REGULAR, 10)
     draw.text((68, 40), "SURNOVA  /  ORIGINAL MUSIC VIDEO",
               font=small, fill=(237, 242, 250, 220))
-    draw.text((W - 68, 41), f"SCENE  {scene_no:02d} / 20",
+    draw.text((W - 68, 41), f"SHOT  {scene_no:02d} / 20",
               font=tiny, fill=(199, 211, 232, 165), anchor="ra")
     # Fine corner marks and a quiet, cinematic frame.
     accent = (119, 194, 255, 105)
@@ -194,8 +189,11 @@ def main():
     audio = decode_audio()
     duration = len(audio) / SAMPLE_RATE
     features, energy, frames = analyse(audio)
-    images = load_images()
-    create_contact_sheet(images)
+    source_images = load_images()
+    create_contact_sheet(source_images)
+    # Use two distinct camera framings per illustration to create 20 edited
+    # shots from the 10 on-theme source images without importing unrelated art.
+    images = [img for img in source_images for _ in range(2)]
     base, vignette = make_base(images)
     count = len(images)
     hold = (duration + TRANSITION * (count - 1)) / count
@@ -307,9 +305,9 @@ def main():
     DESCRIPTION.write_text(
         "AI Roasting 🔥 | AI Roast Song & Cinematic Music Video | SurNova\n\n"
         "AI Roasting by SurNova — a full-length original track paired with a cinematic "
-        "music video built from the artwork in this project. Expect moving visuals, "
-        "smooth scene transitions, subtle audio-reactive spectrum effects and a "
-        "futuristic atmosphere synced to the music.\n\n"
+        "music video built from the 10 AI Mehfil illustrations in the project. "
+        "Each illustration gets two different camera framings, with smooth scene "
+        "transitions and subtle audio-reactive spectrum accents synced to the music.\n\n"
         "🎧 Headphones recommended.\n"
         "💬 Which visual or moment stood out to you? Let us know in the comments.\n"
         "👍 Like, share with a friend and subscribe to SurNova for more original music.\n\n"
