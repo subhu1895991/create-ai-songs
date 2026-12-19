@@ -1,0 +1,63 @@
+name: Build December Story Music Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ডিসেম্বরের-গল্প'
+    paths:
+      - 'ডিসেম্বরের গল্প.mp3'
+      - '*.webp'
+      - 'build_december_video.py'
+      - '.github/workflows/build-december-video.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: december-story-video-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the December story branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install FFmpeg, Bengali fonts and image libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core python3-pil libraqm0
+
+      - name: Render cinematic 1080p Bengali music video
+        run: python3 build_december_video.py
+
+      - name: Upload YouTube video package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Decemberer-Golpo-SurNova-YouTube-Package
+          path: |
+            release/Decemberer_Golpo_SurNova_1080p.mp4
+            release/Decemberer_Golpo_YouTube_Thumbnail.jpg
+            release/Decemberer_Golpo_YouTube_Description.txt
+            release/Decemberer_Golpo_Bengali_Captions.srt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit rendered video and YouTube assets to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/Decemberer_Golpo_SurNova_1080p.mp4
+          git add release/Decemberer_Golpo_YouTube_Thumbnail.jpg
+          git add release/Decemberer_Golpo_YouTube_Description.txt
+          git add release/Decemberer_Golpo_Bengali_Captions.srt
+          if ! git diff --cached --quiet; then
+            git commit -m "Add professional December story music video"
+            git push origin "HEAD:\${GITHUB_REF_NAME}"
+          fi
