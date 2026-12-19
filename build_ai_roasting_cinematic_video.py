@@ -234,9 +234,9 @@ def main():
             current = crop_motion(images[scene_index], progress, scene_index)
             # Elegant cross-dissolve into the next supplied scene image.
             local = t - scene_start
-            if scene_index < count - 1 and local > hold - TRANSITION:
-                mix = min(1.0, max(0.0, (local - (hold - TRANSITION)) / TRANSITION))
-                next_progress = min(1.0, max(0.0, (t - (scene_index + 1) * stride) / hold))
+            if scene_index < count - 1 and local > stride - TRANSITION:
+                mix = min(1.0, max(0.0, (local - (stride - TRANSITION)) / TRANSITION))
+                next_progress = min(1.0, max(0.0, (t - ((scene_index + 1) * stride - TRANSITION)) / hold))
                 nxt = crop_motion(images[scene_index + 1], next_progress, scene_index + 1)
                 current = Image.blend(current, nxt, mix)
 
