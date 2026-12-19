@@ -1,0 +1,71 @@
+name: Build AI Roasting Music Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ai-roasting
+    paths:
+      - "ai roasting.mp3"
+      - "build_ai_roasting_video.py"
+      - ".github/workflows/build-ai-roasting-video.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-roasting-video-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the AI roasting branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv
+
+      - name: Install Python rendering dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/pip install numpy Pillow
+
+      - name: Render 1080p audio-reactive video
+        run: .venv/bin/python build_ai_roasting_video.py
+
+      - name: Verify MP4 output
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 release/AI_Roasting_SurNova_1080p.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 release/AI_Roasting_SurNova_1080p.mp4
+
+      - name: Upload video and YouTube assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Roasting-SurNova-YouTube-Package
+          path: |
+            release/AI_Roasting_SurNova_1080p.mp4
+            release/AI_Roasting_YouTube_Thumbnail.jpg
+            release/AI_Roasting_YouTube_Description.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit finished video assets to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/AI_Roasting_SurNova_1080p.mp4
+          git add release/AI_Roasting_YouTube_Thumbnail.jpg
+          git add release/AI_Roasting_YouTube_Description.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Add polished AI roasting music video"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
