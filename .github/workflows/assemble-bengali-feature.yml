@@ -1,0 +1,36 @@
+name: Assemble Bengali Feature Film
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: last-screening-feature-render
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out film project
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Check scene assets and assemble the feature
+        run: |
+          python3 tools/assemble_feature_film.py             --input-dir film/assets/segments             --output release/Last_Screening_Bengali_Feature.mp4             --minimum-runtime 7200
+
+      - name: Upload final MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Last-Screening-Bengali-Feature-1080p
+          path: release/Last_Screening_Bengali_Feature.mp4
+          if-no-files-found: error
+          retention-days: 30
